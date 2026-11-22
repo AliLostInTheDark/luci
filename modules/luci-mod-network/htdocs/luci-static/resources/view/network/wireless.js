@@ -1069,6 +1069,27 @@ return view.extend({
 					o = ss.taboption('advanced', form.Flag, 'ldpc', _('Tx LDPC'));
 					o.depends({'rxldpc': '1'});
 					o.default = '1';
+
+					o = ss.taboption('advanced', form.Value, 'he_bss_color', _('BSS Color (802.11ax)'), _('IEEE 802.11ax Basic Service Set color (1–63) for Spatial Reuse and co-channel interference reduction. Leave empty to disable.'));
+					o.datatype = 'range(1,63)';
+					o.placeholder = _('Auto');
+					o.rmempty = true;
+
+					o = ss.taboption('advanced', form.Flag, 'he_su_beamformee', _('HE SU Beamformee'), _('Advertise IEEE 802.11ax Single-User Explicit Beamformee capability.'));
+					o.default = '1';
+					o.rmempty = true;
+
+					o = ss.taboption('advanced', form.Flag, 'he_su_beamformer', _('HE SU Beamformer'), _('Enable IEEE 802.11ax Single-User Explicit Beamformer when supported by the radio driver.'));
+					o.default = '0';
+					o.rmempty = true;
+
+					o = ss.taboption('advanced', form.Flag, 'he_mu_beamformer', _('HE MU Beamformer'), _('Enable IEEE 802.11ax Multi-User Beamformer when supported by the radio driver.'));
+					o.default = '0';
+					o.rmempty = true;
+
+					o = ss.taboption('advanced', form.Flag, 'he_twt_responder', _('Target Wake Time (TWT) Responder'), _('Enable IEEE 802.11ax Target Wake Time responder for client power-saving schedules when supported by the radio driver.'));
+					o.default = '0';
+					o.rmempty = true;
 				}
 
 
