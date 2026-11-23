@@ -273,6 +273,9 @@ function config_mqtt(c) {
 function section(plugin) {
 	let config = sections[`collectd_${plugin}`] ?? sections.collectd;
 
+	if (plugin == 'collectd' && config)
+		config.BaseDir ??= '/var/run/collectd';
+
 	if (config && (plugin == 'collectd' || config.enable == '1')) {
 		let params;
 
