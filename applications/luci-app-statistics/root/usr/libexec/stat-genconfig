@@ -309,9 +309,13 @@ for (let filename in lsdir(plugin_dir)) {
 }
 
 
-section('collectd');
-section('logfile');
+// log plugins first, so they see the messages of the others loading
+const early = [ 'collectd', 'logfile', 'syslog' ];
+
+for (let plugin in early)
+	if (plugins[plugin])
+		section(plugin);
 
 for (let plugin in plugins)
-	if (plugin != 'collectd' && plugin != 'logfile')
+	if (!(plugin in early))
 		section(plugin);
