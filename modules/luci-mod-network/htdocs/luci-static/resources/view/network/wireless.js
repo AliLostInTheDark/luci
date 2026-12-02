@@ -13,6 +13,11 @@
 'require uqr';
 
 const isReadonlyView = !L.hasViewPermission();
+let isHg325ax30 = false;
+
+fs.trimmed('/tmp/sysinfo/board_name').then(function(board) {
+	isHg325ax30 = (board === 'vsol,hg325ax30');
+}).catch(function() {});
 
 function count_changes(section_id) {
 	const changes = ui.changes.changes?.wireless;
@@ -1075,21 +1080,23 @@ return view.extend({
 					o.placeholder = _('Auto');
 					o.rmempty = true;
 
-					o = ss.taboption('advanced', form.Flag, 'he_su_beamformee', _('HE SU Beamformee'), _('Advertise IEEE 802.11ax Single-User Explicit Beamformee capability.'));
-					o.default = '1';
-					o.rmempty = true;
+					if (isHg325ax30) {
+						o = ss.taboption('advanced', form.Flag, 'he_su_beamformee', _('HE SU Beamformee'), _('Advertise IEEE 802.11ax Single-User Explicit Beamformee capability.'));
+						o.default = '1';
+						o.rmempty = true;
 
-					o = ss.taboption('advanced', form.Flag, 'he_su_beamformer', _('HE SU Beamformer'), _('Enable IEEE 802.11ax Single-User Explicit Beamformer when supported by the radio driver.'));
-					o.default = '0';
-					o.rmempty = true;
+						o = ss.taboption('advanced', form.Flag, 'he_su_beamformer', _('HE SU Beamformer'), _('Enable IEEE 802.11ax Single-User Explicit Beamformer when supported by the radio driver.'));
+						o.default = '0';
+						o.rmempty = true;
 
-					o = ss.taboption('advanced', form.Flag, 'he_mu_beamformer', _('HE MU Beamformer'), _('Enable IEEE 802.11ax Multi-User Beamformer when supported by the radio driver.'));
-					o.default = '0';
-					o.rmempty = true;
+						o = ss.taboption('advanced', form.Flag, 'he_mu_beamformer', _('HE MU Beamformer'), _('Enable IEEE 802.11ax Multi-User Beamformer when supported by the radio driver.'));
+						o.default = '0';
+						o.rmempty = true;
 
-					o = ss.taboption('advanced', form.Flag, 'he_twt_responder', _('Target Wake Time (TWT) Responder'), _('Enable IEEE 802.11ax Target Wake Time responder for client power-saving schedules when supported by the radio driver.'));
-					o.default = '0';
-					o.rmempty = true;
+						o = ss.taboption('advanced', form.Flag, 'he_twt_responder', _('Target Wake Time (TWT) Responder'), _('Enable IEEE 802.11ax Target Wake Time responder for client power-saving schedules when supported by the radio driver.'));
+						o.default = '0';
+						o.rmempty = true;
+					}
 				}
 
 
