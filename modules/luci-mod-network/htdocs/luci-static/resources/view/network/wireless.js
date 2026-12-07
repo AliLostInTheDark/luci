@@ -15,10 +15,6 @@
 const isReadonlyView = !L.hasViewPermission();
 let isHg325ax30 = false;
 
-fs.trimmed('/tmp/sysinfo/board_name').then(function(board) {
-	isHg325ax30 = (board === 'vsol,hg325ax30');
-}).catch(function() {});
-
 function count_changes(section_id) {
 	const changes = ui.changes.changes?.wireless;
 	if (!Array.isArray(changes)) return 0;
@@ -835,12 +831,18 @@ return view.extend({
 			uci.load('wireless'),
 			uci.load('system'),
 			firewall.getZones(),
+			L.resolveDefault(this.callSystemBoard(), {}),
 		]);
 	},
 
 	checkAnonymousSections: function() {
 		return uci.sections('wireless', 'wifi-iface').some(iface => iface['.anonymous']);
 	},
+
+	callSystemBoard: rpc.declare({
+		object: 'system',
+		method: 'board'
+	}),
 
 	callUciRename: rpc.declare({
 		object: 'uci',
@@ -849,6 +851,7 @@ return view.extend({
 	}),
 
 	render: function(data) {
+		isHg325ax30 = (data[4]?.board_name === 'vsol,hg325ax30');
 		if (this.checkAnonymousSections())
 			return this.renderMigration();
 		else
@@ -1325,6 +1328,14 @@ return view.extend({
 
 					o = ss.taboption('advanced', form.Flag, 'disassoc_low_ack', _('Disassociate On Low Acknowledgement'), _('Allow AP mode to disconnect STAs based on low ACK condition'));
 					o.default = o.enabled;
+
+					if (isHg325ax30 && uci.get('wireless', radioNet.getWifiDeviceName(), 'band') == '2g') {
+						o = ss.taboption('advanced', form.Flag, 'vendor_vht', _('2.4 GHz 256-QAM (Vendor VHT)'), _('Advertise Vendor VHT IE so 802.11ac clients can negotiate 256-QAM on 2.4 GHz.'));
+						o.depends('mode', 'ap');
+						o.depends('mode', 'ap-wds');
+						o.default = '0';
+						o.rmempty = true;
+					}
 				}
 
 
