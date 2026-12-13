@@ -1099,6 +1099,10 @@ return view.extend({
 						o = ss.taboption('advanced', form.Flag, 'he_twt_responder', _('Target Wake Time (TWT) Responder'), _('Enable IEEE 802.11ax Target Wake Time responder for client power-saving schedules when supported by the radio driver.'));
 						o.default = '1';
 						o.rmempty = true;
+
+						o = ss.taboption('advanced', form.Flag, 'he_dl_ofdma', _('Downlink OFDMA'), _('Let the radio driver group busy IEEE 802.11ax clients into one downlink OFDMA transmission when supported.'));
+						o.default = '1';
+						o.rmempty = true;
 					}
 				}
 
