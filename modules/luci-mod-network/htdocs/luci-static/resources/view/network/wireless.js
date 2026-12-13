@@ -1089,15 +1089,15 @@ return view.extend({
 						o.rmempty = true;
 
 						o = ss.taboption('advanced', form.Flag, 'he_su_beamformer', _('HE SU Beamformer'), _('Enable IEEE 802.11ax Single-User Explicit Beamformer when supported by the radio driver.'));
-						o.default = '0';
+						o.default = '1';
 						o.rmempty = true;
 
 						o = ss.taboption('advanced', form.Flag, 'he_mu_beamformer', _('HE MU Beamformer'), _('Enable IEEE 802.11ax Multi-User Beamformer when supported by the radio driver.'));
-						o.default = '0';
+						o.default = '1';
 						o.rmempty = true;
 
 						o = ss.taboption('advanced', form.Flag, 'he_twt_responder', _('Target Wake Time (TWT) Responder'), _('Enable IEEE 802.11ax Target Wake Time responder for client power-saving schedules when supported by the radio driver.'));
-						o.default = '0';
+						o.default = '1';
 						o.rmempty = true;
 					}
 				}
