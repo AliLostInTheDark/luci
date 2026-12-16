@@ -1078,10 +1078,31 @@ return view.extend({
 					o.depends({'rxldpc': '1'});
 					o.default = '1';
 
-					o = ss.taboption('advanced', form.Value, 'he_bss_color', _('BSS Color (802.11ax)'), _('IEEE 802.11ax Basic Service Set color (1–63) for Spatial Reuse and co-channel interference reduction. Leave empty to disable.'));
+					o = ss.taboption('advanced', form.Flag, '_he_bss_color_auto', _('Auto BSS Color (802.11ax)'),
+						_('Automatically select a non-colliding 802.11ax BSS color (1–63) and switch automatically if an OBSS color collision is detected. Uncheck to set a fixed color manually.'));
+					o.default = '1';
+					o.cfgvalue = function(section_id) {
+						var v = uci.get('wireless', section_id, 'he_bss_color');
+						return (!v || v === '128') ? '1' : '0';
+					};
+					o.write = function(section_id, value) {
+						if (value === '1')
+							uci.set('wireless', section_id, 'he_bss_color', '128');
+					};
+					o.remove = function(section_id) {
+						uci.unset('wireless', section_id, 'he_bss_color');
+					};
+
+					o = ss.taboption('advanced', form.Value, 'he_bss_color', _('Manual BSS Color (1–63)'),
+						_('Fixed IEEE 802.11ax Basic Service Set color (1–63) for Spatial Reuse and co-channel interference reduction.'));
 					o.datatype = 'range(1,63)';
-					o.placeholder = _('Auto');
+					o.placeholder = '14';
 					o.rmempty = true;
+					o.depends('_he_bss_color_auto', '0');
+					o.cfgvalue = function(section_id) {
+						var v = uci.get('wireless', section_id, 'he_bss_color');
+						return (v && v !== '128') ? v : '';
+					};
 
 					if (isHg325ax30) {
 						o = ss.taboption('advanced', form.Flag, 'he_su_beamformee', _('HE SU Beamformee'), _('Advertise IEEE 802.11ax Single-User Explicit Beamformee capability.'));
@@ -1103,6 +1124,31 @@ return view.extend({
 						o = ss.taboption('advanced', form.Flag, 'he_dl_ofdma', _('Downlink OFDMA'), _('Let the radio driver group busy IEEE 802.11ax clients into one downlink OFDMA transmission when supported.'));
 						o.default = '1';
 						o.rmempty = true;
+
+						o = ss.taboption('advanced', form.Flag, 'he_ul_ofdma', _('Uplink OFDMA'), _('Enable trigger-based IEEE 802.11ax uplink OFDMA scheduling (disabled by default; enable only for multi-client uplink testing).'));
+						o.default = '0';
+						o.rmempty = true;
+
+						o = ss.taboption('advanced', form.Flag, '_he_spr_enable', _('HE Spatial Reuse (OBSS PD)'),
+							_('Allow IEEE 802.11ax OBSS Packet Detect Spatial Reuse (-68 dBm threshold) to transmit concurrently with neighboring-BSS traffic in dense environments.'));
+						o.default = '0';
+						o.cfgvalue = function(section_id) {
+							var v = uci.get('wireless', section_id, 'he_spr_sr_control');
+							return (v === '0') ? '1' : '0';
+						};
+						o.write = function(section_id, value) {
+							if (value === '1') {
+								uci.set('wireless', section_id, 'he_spr_sr_control', '0');
+								uci.set('wireless', section_id, 'he_spr_non_srg_obss_pd_max_offset', '14');
+							} else {
+								uci.set('wireless', section_id, 'he_spr_sr_control', '3');
+								uci.unset('wireless', section_id, 'he_spr_non_srg_obss_pd_max_offset');
+							}
+						};
+						o.remove = function(section_id) {
+							uci.unset('wireless', section_id, 'he_spr_sr_control');
+							uci.unset('wireless', section_id, 'he_spr_non_srg_obss_pd_max_offset');
+						};
 					}
 				}
 
