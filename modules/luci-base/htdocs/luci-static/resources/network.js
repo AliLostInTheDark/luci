@@ -3001,6 +3001,7 @@ Device = baseclass.extend(/** @lends LuCI.network.Device.prototype */ {
 	 *  - `vlan` if it is a vlan device (e.g. `eth0.1`)
 	 *  - `vrf` if it is a Virtual Routing and Forwarding type (e.g. `vrf0`)
 	 *  - `switch` if it is a switch device (e.g.`eth1` connected to switch0)
+	 *  - `pon` if it is a PON port (e.g. `pon0`)
 	 *  - `ethernet` for all other device types
 	 */
 	getType() {
@@ -3012,7 +3013,8 @@ Device = baseclass.extend(/** @lends LuCI.network.Device.prototype */ {
 			return 'bridge';
 		else if (this.dev.devtype == 'wireguard')
 			return 'wireguard';
-		else if (this.dev.devtype == 'pon')
+		/* The PON port of a DSA switch has the devtype of the switch */
+		else if (this.dev.devtype == 'pon' || /^pon\d+$/.test(this.device))
 			return 'pon';
 		else if (_state.isTunnel[this.device])
 			return 'tunnel';

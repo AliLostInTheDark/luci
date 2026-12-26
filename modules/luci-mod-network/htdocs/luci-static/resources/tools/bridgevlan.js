@@ -108,7 +108,7 @@ function isVlanFilteringEnabled(deviceSection) {
 }
 
 /* A bridge qualifies only when every member resolves to a physical
- * ethernet/DSA port. Bridges spanning wifi APs, tunnels, wireguard, VLAN
+ * ethernet/DSA/PON port. Bridges spanning wifi APs, tunnels, wireguard, VLAN
  * sub-interfaces or nested bridges are excluded on purpose — they're legal
  * vlan-aware bridges but the T/U-on-physical-ports UI doesn't apply. */
 function findActiveBridge() {
@@ -125,7 +125,7 @@ function findActiveBridge() {
 
 		const allSwitchworthy = ports.every(p => {
 			const t = network.instantiateDevice(p).getType();
-			return t === 'switch' || t === 'ethernet';
+			return t === 'switch' || t === 'ethernet' || t === 'pon';
 		});
 
 		if (allSwitchworthy)
