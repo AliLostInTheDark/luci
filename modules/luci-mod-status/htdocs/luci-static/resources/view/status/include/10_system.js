@@ -25,6 +25,16 @@ var callSystemInfo = rpc.declare({
 	method: 'info'
 });
 
+var callSoCStatus = rpc.declare({
+	object: 'luci',
+	method: 'getSoCStatus'
+});
+
+var callPONStatus = rpc.declare({
+	object: 'xpon.public',
+	method: 'status'
+});
+
 return baseclass.extend({
 	title: _('System'),
 
@@ -34,6 +44,8 @@ return baseclass.extend({
 			L.resolveDefault(callSystemInfo(), {}),
 			L.resolveDefault(callLuciVersion(), { revision: _('unknown version'), branch: 'LuCI' }),
 			L.resolveDefault(callGetUnixtime(), 0),
+			L.resolveDefault(callSoCStatus(), {}),
+			L.resolveDefault(callPONStatus(), {}),
 			uci.load('system')
 		]);
 	},
@@ -42,7 +54,9 @@ return baseclass.extend({
 		var boardinfo   = data[0],
 		    systeminfo  = data[1],
 		    luciversion = data[2],
-		    unixtime    = data[3];
+		    unixtime    = data[3],
+		    soc         = data[4],
+		    pon         = data[5];
 
 		luciversion = luciversion.branch + ' ' + luciversion.revision;
 
@@ -66,6 +80,8 @@ return baseclass.extend({
 			_('Hostname'),         boardinfo.hostname,
 			_('Model'),            boardinfo.model,
 			_('Architecture'),     boardinfo.system,
+			...(soc.frequency ? [ _('CPU Frequency'), '%d MHz'.format(soc.frequency / 1e6) ] : []),
+			...(pon.i2c_frequency ? [ _('BOSA I²C Frequency'), '%d kHz'.format(pon.i2c_frequency / 1e3) ] : []),
 			_('Target Platform'),  (L.isObject(boardinfo.release) ? boardinfo.release.target : ''),
 			_('Firmware Version'), (L.isObject(boardinfo.release) ? boardinfo.release.description + ' / ' : '') + (luciversion || ''),
 			_('Kernel Version'),   boardinfo.kernel,
@@ -75,7 +91,9 @@ return baseclass.extend({
 				systeminfo.load[0] / 65535.0,
 				systeminfo.load[1] / 65535.0,
 				systeminfo.load[2] / 65535.0
-			) : null
+			) : null,
+			...(soc.temperature != null ? [ _('CPU Temperature'), '%.0f °C'.format(soc.temperature / 1000) ] : []),
+			...(pon.ddm?.temp_mc != null ? [ _('BOSA Temperature'), '%.0f °C'.format(pon.ddm.temp_mc / 1000) ] : [])
 		];
 
 		var table = E('table', { 'class': 'table' });

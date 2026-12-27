@@ -9,9 +9,10 @@
 				"/www/luci-static/resources/view/status/include": [ "list" ]
 			},
 			"ubus": {
-				"luci": [ "getVersion", "getUnixtime", "getOdhcp6cStats" ],
+				"luci": [ "getVersion", "getUnixtime", "getOdhcp6cStats", "getSoCStatus" ],
 				"file": [ "list", "read" ],
-				"system": [ "board", "info" ]
+				"system": [ "board", "info" ],
+				"xpon.public": [ "status" ]
 			}
 		},
 		"write": {
